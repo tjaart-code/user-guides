@@ -1,0 +1,1750 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Protect local Apache sites with a single-file PHP gate (password + TOTP code).">
+      
+      
+        <meta name="author" content="O'Saurus">
+      
+      
+        <link rel="canonical" href="http://127.0.0.1/zensical/site/2fa-install-guide/">
+      
+      
+      
+        <link rel="prev" href="../php-lock/">
+      
+      
+        <link rel="next" href="../scryfall-api/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.71">
+    
+    
+      
+        <title>2FA Gate Install Guide - O'Saurus Tutor</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e442bf79.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="O&#x27;Saurus Tutor" class="md-header__button md-logo" aria-label="O'Saurus Tutor" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            O'Saurus Tutor
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2FA Gate Install Guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun-moon" viewBox="0 0 24 24"><path d="M12 2v2M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715M16 12a4 4 0 0 0-4-4M19 5l-1.256 1.256M20 12h2"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/tjaart-code/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    tjaart-code
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="O&#x27;Saurus Tutor" class="md-nav__button md-logo" aria-label="O'Saurus Tutor" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    O'Saurus Tutor
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/tjaart-code/" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    tjaart-code
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Get Started
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../markdown/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>Markdown</title><path d="M22.27 19.385H1.73A1.73 1.73 0 0 1 0 17.655V6.345a1.73 1.73 0 0 1 1.73-1.73h20.54A1.73 1.73 0 0 1 24 6.345v11.308a1.73 1.73 0 0 1-1.73 1.731zM5.769 15.923v-4.5l2.308 2.885 2.307-2.885v4.5h2.308V8.078h-2.308l-2.307 2.885-2.308-2.885H3.46v7.847zM21.232 12h-2.309V8.077h-2.307V12h-2.308l3.461 4.039z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Markdown in 5min
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../zensical/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-terminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Zensical Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tutorials
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tutorials
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bash/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-terminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Bash Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mtg/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-wand-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  MTG Turn Phases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tracker/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0M16 17h4M4 13h4"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Hop Tracker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../php-lock/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1"/><rect width="18" height="12" x="3" y="10" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  PHP Lock File
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-key" viewBox="0 0 24 24"><path d="m2 21 9.6-9.6M7.5 15.5l2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"/><circle cx="15.5" cy="7.5" r="5.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  2FA for HTML
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-key" viewBox="0 0 24 24"><path d="m2 21 9.6-9.6M7.5 15.5l2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19"/><circle cx="15.5" cy="7.5" r="5.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  2FA for HTML
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requirements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-install-gatephp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Install gate.php
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-protect-a-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Protect a page
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. First-time setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-log-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Log out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-protect-plain-html-files-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Protect plain .html files (optional)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reset-2fa" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reset 2FA
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshooting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gatephp-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        gate.php source
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scryfall-api/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-wand-sparkles" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Scryfall API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../apache-virtualhost/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10 12.5 8 15l2 2.5M14 12.5l2 2.5-2 2.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Apache Virtualhost
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lamp-stack/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-plus-corner" viewBox="0 0 24 24"><path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5M14 19h6M17 16v6"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Install LAMP
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../joomla/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen-line" viewBox="0 0 24 24"><path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004zM14.487 7.858A1 1 0 0 1 14 7V2"/><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516M8 18h1"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Joomla Admin
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gantry-particles/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Gantry Particles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requirements
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-install-gatephp" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Install gate.php
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-protect-a-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Protect a page
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. First-time setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-log-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Log out
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-protect-plain-html-files-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Protect plain .html files (optional)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reset-2fa" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reset 2FA
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Troubleshooting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gatephp-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        gate.php source
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="./.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Get Started
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../bash/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Tutorials
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="2fa-gate-install-guide">2FA Gate: Install Guide<a class="headerlink" href="#2fa-gate-install-guide" title="Permanent link">&para;</a></h1>
+<p>A single-file PHP gate (password + TOTP code) for local sites on Apache. Works with any authenticator app (Aegis, Google Authenticator, Authy, etc.).</p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Linux with Apache 2.4 and PHP 8.x (LAMP stack)</li>
+<li>Sites served from <code>/var/www/html/</code></li>
+<li>An authenticator app on your phone</li>
+</ul>
+<h2 id="1-install-gatephp">1. Install gate.php<a class="headerlink" href="#1-install-gatephp" title="Permanent link">&para;</a></h2>
+<p>Put the file <strong>outside the web root</strong> so the secret and password hash are never served.</p>
+<div class="language-bash highlight"><span class="filename">Install gate.php</span><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/var/www/2fa
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>cp<span class="w"> </span>~/Downloads/gate.php<span class="w"> </span>/var/www/2fa/gate.php
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>www-data:www-data<span class="w"> </span>/var/www/2fa
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/var/www/2fa
+</span></code></pre></div>
+<p>Confirm it is there:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>ls<span class="w"> </span>-l<span class="w"> </span>/var/www/2fa/gate.php
+</span></code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Need the file?</p>
+<p>The full source is in <a href="#gatephp-source">gate.php source</a> at the bottom of this page. Copy it into <code>~/Downloads/gate.php</code> (or straight into <code>/var/www/2fa/gate.php</code>).</p>
+</div>
+<h2 id="2-protect-a-page">2. Protect a page<a class="headerlink" href="#2-protect-a-page" title="Permanent link">&para;</a></h2>
+<p>The page must be a <code>.php</code> file. Rename <code>index.html</code> to <code>index.php</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>mv<span class="w"> </span>/var/www/html/showcase/index.html<span class="w"> </span>/var/www/html/showcase/index.php
+</span></code></pre></div>
+<p>Add this as the <strong>very first line</strong> of the file:</p>
+<div class="language-php highlight"><span class="filename">index.php</span><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">&lt;?php</span> <span class="k">require</span> <span class="s1">'/var/www/2fa/gate.php'</span><span class="p">;</span> <span class="cp">?&gt;</span>
+</span></code></pre></div>
+<p>Open the file with:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>subl<span class="w"> </span>/var/www/html/showcase/index.php
+</span></code></pre></div>
+<p>Repeat for every page you want protected.</p>
+<div class="admonition tip">
+<p class="admonition-title">Don't want to rename files?</p>
+<p>See <a href="#5-protect-plain-html-files-optional">Protect plain .html files</a> below.</p>
+</div>
+<h2 id="3-first-time-setup">3. First-time setup<a class="headerlink" href="#3-first-time-setup" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Visit the page, e.g. <code>http://localhost/showcase/index.php</code></li>
+<li>Scan the QR code with your authenticator app (or type in the key shown under it)</li>
+<li>Choose a password (8+ characters)</li>
+<li>Enter the 6-digit code from the app and click <strong>Enable 2FA</strong></li>
+</ol>
+<p>From then on, every protected page asks for the password plus a current 6-digit code.</p>
+<div class="admonition note">
+<p class="admonition-title">Internet access needed once</p>
+<p>The QR code needs internet access once, to load the <code>qrcodejs</code> script from cdnjs. Offline, type the key into your app manually.</p>
+</div>
+<h2 id="4-log-out">4. Log out<a class="headerlink" href="#4-log-out" title="Permanent link">&para;</a></h2>
+<p>Add <code>?twofa_logout=1</code> to any protected URL, or put a link inside a page.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">URL</label><label for="__tabbed_1_2">Link in a page</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>http://localhost/showcase/index.php?twofa_logout=1
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-html highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"?twofa_logout=1"</span><span class="p">&gt;</span>Log out<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="5-protect-plain-html-files-optional">5. Protect plain .html files (optional)<a class="headerlink" href="#5-protect-plain-html-files-optional" title="Permanent link">&para;</a></h2>
+<p>To avoid renaming files, add this to the <code>.htaccess</code> in the folder:</p>
+<div class="language-apache highlight"><span class="filename">.htaccess</span><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">AddHandler</span><span class="w"> </span>application/x-httpd-php<span class="w"> </span>.html
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nb">php_value</span><span class="w"> </span>auto_prepend_file<span class="w"> </span><span class="sx">/var/www/2fa/gate.php</span>
+</span></code></pre></div>
+<p>Apache needs <code>AllowOverride All</code> for that folder. Then reload it:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>apache2
+</span></code></pre></div>
+<h2 id="reset-2fa">Reset 2FA<a class="headerlink" href="#reset-2fa" title="Permanent link">&para;</a></h2>
+<p>Delete the data file and the setup screen runs again on the next visit:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>rm<span class="w"> </span>/var/www/2fa/2fa-data.json
+</span></code></pre></div>
+<h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Brute-force protection:</strong> 5 wrong attempts lock the login for 5 minutes</li>
+<li><strong>Replay protection:</strong> a used code cannot be replayed</li>
+<li><strong>Shared login:</strong> one login covers all protected sites on <code>localhost</code> (shared session cookie). For separate logins per site, give each site its own copy of <code>gate.php</code> and change the <code>session_name</code> in it</li>
+<li><strong>Settings:</strong> issuer name, account name, and lockout limits are the constants at the top of <code>gate.php</code></li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Failed opening required '/var/www/2fa/gate.php'</code></td>
+<td>The file is not in <code>/var/www/2fa/</code>. Redo <a href="#1-install-gatephp">step 1</a></td>
+</tr>
+<tr>
+<td>Page shows raw <code>&lt;?php</code> code</td>
+<td>Page is still <code>.html</code>, or PHP is not enabled: <code>sudo apt install php libapache2-mod-php &amp;&amp; sudo systemctl restart apache2</code></td>
+</tr>
+<tr>
+<td>"Page isn't redirecting properly"</td>
+<td>Browser is blocking the session cookie. Allow cookies for <code>localhost</code> and use one hostname consistently</td>
+</tr>
+<tr>
+<td>Code always invalid</td>
+<td>Phone clock is off. Enable automatic time on the phone</td>
+</tr>
+<tr>
+<td>Blank page</td>
+<td>Check the log: <code>sudo tail -n 20 /var/log/apache2/error.log</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gatephp-source">gate.php source<a class="headerlink" href="#gatephp-source" title="Permanent link">&para;</a></h2>
+<p>The complete file. Save it as <code>/var/www/2fa/gate.php</code>.</p>
+<div class="language-php highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">/var/www/2fa/gate.php</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-10-1">  1</a></span>
+<span class="normal"><a href="#__codelineno-10-2">  2</a></span>
+<span class="normal"><a href="#__codelineno-10-3">  3</a></span>
+<span class="normal"><a href="#__codelineno-10-4">  4</a></span>
+<span class="normal"><a href="#__codelineno-10-5">  5</a></span>
+<span class="normal"><a href="#__codelineno-10-6">  6</a></span>
+<span class="normal"><a href="#__codelineno-10-7">  7</a></span>
+<span class="normal"><a href="#__codelineno-10-8">  8</a></span>
+<span class="normal"><a href="#__codelineno-10-9">  9</a></span>
+<span class="normal"><a href="#__codelineno-10-10"> 10</a></span>
+<span class="normal"><a href="#__codelineno-10-11"> 11</a></span>
+<span class="normal"><a href="#__codelineno-10-12"> 12</a></span>
+<span class="normal"><a href="#__codelineno-10-13"> 13</a></span>
+<span class="normal"><a href="#__codelineno-10-14"> 14</a></span>
+<span class="normal"><a href="#__codelineno-10-15"> 15</a></span>
+<span class="normal"><a href="#__codelineno-10-16"> 16</a></span>
+<span class="normal"><a href="#__codelineno-10-17"> 17</a></span>
+<span class="normal"><a href="#__codelineno-10-18"> 18</a></span>
+<span class="normal"><a href="#__codelineno-10-19"> 19</a></span>
+<span class="normal"><a href="#__codelineno-10-20"> 20</a></span>
+<span class="normal"><a href="#__codelineno-10-21"> 21</a></span>
+<span class="normal"><a href="#__codelineno-10-22"> 22</a></span>
+<span class="normal"><a href="#__codelineno-10-23"> 23</a></span>
+<span class="normal"><a href="#__codelineno-10-24"> 24</a></span>
+<span class="normal"><a href="#__codelineno-10-25"> 25</a></span>
+<span class="normal"><a href="#__codelineno-10-26"> 26</a></span>
+<span class="normal"><a href="#__codelineno-10-27"> 27</a></span>
+<span class="normal"><a href="#__codelineno-10-28"> 28</a></span>
+<span class="normal"><a href="#__codelineno-10-29"> 29</a></span>
+<span class="normal"><a href="#__codelineno-10-30"> 30</a></span>
+<span class="normal"><a href="#__codelineno-10-31"> 31</a></span>
+<span class="normal"><a href="#__codelineno-10-32"> 32</a></span>
+<span class="normal"><a href="#__codelineno-10-33"> 33</a></span>
+<span class="normal"><a href="#__codelineno-10-34"> 34</a></span>
+<span class="normal"><a href="#__codelineno-10-35"> 35</a></span>
+<span class="normal"><a href="#__codelineno-10-36"> 36</a></span>
+<span class="normal"><a href="#__codelineno-10-37"> 37</a></span>
+<span class="normal"><a href="#__codelineno-10-38"> 38</a></span>
+<span class="normal"><a href="#__codelineno-10-39"> 39</a></span>
+<span class="normal"><a href="#__codelineno-10-40"> 40</a></span>
+<span class="normal"><a href="#__codelineno-10-41"> 41</a></span>
+<span class="normal"><a href="#__codelineno-10-42"> 42</a></span>
+<span class="normal"><a href="#__codelineno-10-43"> 43</a></span>
+<span class="normal"><a href="#__codelineno-10-44"> 44</a></span>
+<span class="normal"><a href="#__codelineno-10-45"> 45</a></span>
+<span class="normal"><a href="#__codelineno-10-46"> 46</a></span>
+<span class="normal"><a href="#__codelineno-10-47"> 47</a></span>
+<span class="normal"><a href="#__codelineno-10-48"> 48</a></span>
+<span class="normal"><a href="#__codelineno-10-49"> 49</a></span>
+<span class="normal"><a href="#__codelineno-10-50"> 50</a></span>
+<span class="normal"><a href="#__codelineno-10-51"> 51</a></span>
+<span class="normal"><a href="#__codelineno-10-52"> 52</a></span>
+<span class="normal"><a href="#__codelineno-10-53"> 53</a></span>
+<span class="normal"><a href="#__codelineno-10-54"> 54</a></span>
+<span class="normal"><a href="#__codelineno-10-55"> 55</a></span>
+<span class="normal"><a href="#__codelineno-10-56"> 56</a></span>
+<span class="normal"><a href="#__codelineno-10-57"> 57</a></span>
+<span class="normal"><a href="#__codelineno-10-58"> 58</a></span>
+<span class="normal"><a href="#__codelineno-10-59"> 59</a></span>
+<span class="normal"><a href="#__codelineno-10-60"> 60</a></span>
+<span class="normal"><a href="#__codelineno-10-61"> 61</a></span>
+<span class="normal"><a href="#__codelineno-10-62"> 62</a></span>
+<span class="normal"><a href="#__codelineno-10-63"> 63</a></span>
+<span class="normal"><a href="#__codelineno-10-64"> 64</a></span>
+<span class="normal"><a href="#__codelineno-10-65"> 65</a></span>
+<span class="normal"><a href="#__codelineno-10-66"> 66</a></span>
+<span class="normal"><a href="#__codelineno-10-67"> 67</a></span>
+<span class="normal"><a href="#__codelineno-10-68"> 68</a></span>
+<span class="normal"><a href="#__codelineno-10-69"> 69</a></span>
+<span class="normal"><a href="#__codelineno-10-70"> 70</a></span>
+<span class="normal"><a href="#__codelineno-10-71"> 71</a></span>
+<span class="normal"><a href="#__codelineno-10-72"> 72</a></span>
+<span class="normal"><a href="#__codelineno-10-73"> 73</a></span>
+<span class="normal"><a href="#__codelineno-10-74"> 74</a></span>
+<span class="normal"><a href="#__codelineno-10-75"> 75</a></span>
+<span class="normal"><a href="#__codelineno-10-76"> 76</a></span>
+<span class="normal"><a href="#__codelineno-10-77"> 77</a></span>
+<span class="normal"><a href="#__codelineno-10-78"> 78</a></span>
+<span class="normal"><a href="#__codelineno-10-79"> 79</a></span>
+<span class="normal"><a href="#__codelineno-10-80"> 80</a></span>
+<span class="normal"><a href="#__codelineno-10-81"> 81</a></span>
+<span class="normal"><a href="#__codelineno-10-82"> 82</a></span>
+<span class="normal"><a href="#__codelineno-10-83"> 83</a></span>
+<span class="normal"><a href="#__codelineno-10-84"> 84</a></span>
+<span class="normal"><a href="#__codelineno-10-85"> 85</a></span>
+<span class="normal"><a href="#__codelineno-10-86"> 86</a></span>
+<span class="normal"><a href="#__codelineno-10-87"> 87</a></span>
+<span class="normal"><a href="#__codelineno-10-88"> 88</a></span>
+<span class="normal"><a href="#__codelineno-10-89"> 89</a></span>
+<span class="normal"><a href="#__codelineno-10-90"> 90</a></span>
+<span class="normal"><a href="#__codelineno-10-91"> 91</a></span>
+<span class="normal"><a href="#__codelineno-10-92"> 92</a></span>
+<span class="normal"><a href="#__codelineno-10-93"> 93</a></span>
+<span class="normal"><a href="#__codelineno-10-94"> 94</a></span>
+<span class="normal"><a href="#__codelineno-10-95"> 95</a></span>
+<span class="normal"><a href="#__codelineno-10-96"> 96</a></span>
+<span class="normal"><a href="#__codelineno-10-97"> 97</a></span>
+<span class="normal"><a href="#__codelineno-10-98"> 98</a></span>
+<span class="normal"><a href="#__codelineno-10-99"> 99</a></span>
+<span class="normal"><a href="#__codelineno-10-100">100</a></span>
+<span class="normal"><a href="#__codelineno-10-101">101</a></span>
+<span class="normal"><a href="#__codelineno-10-102">102</a></span>
+<span class="normal"><a href="#__codelineno-10-103">103</a></span>
+<span class="normal"><a href="#__codelineno-10-104">104</a></span>
+<span class="normal"><a href="#__codelineno-10-105">105</a></span>
+<span class="normal"><a href="#__codelineno-10-106">106</a></span>
+<span class="normal"><a href="#__codelineno-10-107">107</a></span>
+<span class="normal"><a href="#__codelineno-10-108">108</a></span>
+<span class="normal"><a href="#__codelineno-10-109">109</a></span>
+<span class="normal"><a href="#__codelineno-10-110">110</a></span>
+<span class="normal"><a href="#__codelineno-10-111">111</a></span>
+<span class="normal"><a href="#__codelineno-10-112">112</a></span>
+<span class="normal"><a href="#__codelineno-10-113">113</a></span>
+<span class="normal"><a href="#__codelineno-10-114">114</a></span>
+<span class="normal"><a href="#__codelineno-10-115">115</a></span>
+<span class="normal"><a href="#__codelineno-10-116">116</a></span>
+<span class="normal"><a href="#__codelineno-10-117">117</a></span>
+<span class="normal"><a href="#__codelineno-10-118">118</a></span>
+<span class="normal"><a href="#__codelineno-10-119">119</a></span>
+<span class="normal"><a href="#__codelineno-10-120">120</a></span>
+<span class="normal"><a href="#__codelineno-10-121">121</a></span>
+<span class="normal"><a href="#__codelineno-10-122">122</a></span>
+<span class="normal"><a href="#__codelineno-10-123">123</a></span>
+<span class="normal"><a href="#__codelineno-10-124">124</a></span>
+<span class="normal"><a href="#__codelineno-10-125">125</a></span>
+<span class="normal"><a href="#__codelineno-10-126">126</a></span>
+<span class="normal"><a href="#__codelineno-10-127">127</a></span>
+<span class="normal"><a href="#__codelineno-10-128">128</a></span>
+<span class="normal"><a href="#__codelineno-10-129">129</a></span>
+<span class="normal"><a href="#__codelineno-10-130">130</a></span>
+<span class="normal"><a href="#__codelineno-10-131">131</a></span>
+<span class="normal"><a href="#__codelineno-10-132">132</a></span>
+<span class="normal"><a href="#__codelineno-10-133">133</a></span>
+<span class="normal"><a href="#__codelineno-10-134">134</a></span>
+<span class="normal"><a href="#__codelineno-10-135">135</a></span>
+<span class="normal"><a href="#__codelineno-10-136">136</a></span>
+<span class="normal"><a href="#__codelineno-10-137">137</a></span>
+<span class="normal"><a href="#__codelineno-10-138">138</a></span>
+<span class="normal"><a href="#__codelineno-10-139">139</a></span>
+<span class="normal"><a href="#__codelineno-10-140">140</a></span>
+<span class="normal"><a href="#__codelineno-10-141">141</a></span>
+<span class="normal"><a href="#__codelineno-10-142">142</a></span>
+<span class="normal"><a href="#__codelineno-10-143">143</a></span>
+<span class="normal"><a href="#__codelineno-10-144">144</a></span>
+<span class="normal"><a href="#__codelineno-10-145">145</a></span>
+<span class="normal"><a href="#__codelineno-10-146">146</a></span>
+<span class="normal"><a href="#__codelineno-10-147">147</a></span>
+<span class="normal"><a href="#__codelineno-10-148">148</a></span>
+<span class="normal"><a href="#__codelineno-10-149">149</a></span>
+<span class="normal"><a href="#__codelineno-10-150">150</a></span>
+<span class="normal"><a href="#__codelineno-10-151">151</a></span>
+<span class="normal"><a href="#__codelineno-10-152">152</a></span>
+<span class="normal"><a href="#__codelineno-10-153">153</a></span>
+<span class="normal"><a href="#__codelineno-10-154">154</a></span>
+<span class="normal"><a href="#__codelineno-10-155">155</a></span>
+<span class="normal"><a href="#__codelineno-10-156">156</a></span>
+<span class="normal"><a href="#__codelineno-10-157">157</a></span>
+<span class="normal"><a href="#__codelineno-10-158">158</a></span>
+<span class="normal"><a href="#__codelineno-10-159">159</a></span>
+<span class="normal"><a href="#__codelineno-10-160">160</a></span>
+<span class="normal"><a href="#__codelineno-10-161">161</a></span>
+<span class="normal"><a href="#__codelineno-10-162">162</a></span>
+<span class="normal"><a href="#__codelineno-10-163">163</a></span>
+<span class="normal"><a href="#__codelineno-10-164">164</a></span>
+<span class="normal"><a href="#__codelineno-10-165">165</a></span>
+<span class="normal"><a href="#__codelineno-10-166">166</a></span>
+<span class="normal"><a href="#__codelineno-10-167">167</a></span>
+<span class="normal"><a href="#__codelineno-10-168">168</a></span>
+<span class="normal"><a href="#__codelineno-10-169">169</a></span>
+<span class="normal"><a href="#__codelineno-10-170">170</a></span>
+<span class="normal"><a href="#__codelineno-10-171">171</a></span>
+<span class="normal"><a href="#__codelineno-10-172">172</a></span>
+<span class="normal"><a href="#__codelineno-10-173">173</a></span>
+<span class="normal"><a href="#__codelineno-10-174">174</a></span>
+<span class="normal"><a href="#__codelineno-10-175">175</a></span>
+<span class="normal"><a href="#__codelineno-10-176">176</a></span>
+<span class="normal"><a href="#__codelineno-10-177">177</a></span>
+<span class="normal"><a href="#__codelineno-10-178">178</a></span>
+<span class="normal"><a href="#__codelineno-10-179">179</a></span>
+<span class="normal"><a href="#__codelineno-10-180">180</a></span>
+<span class="normal"><a href="#__codelineno-10-181">181</a></span>
+<span class="normal"><a href="#__codelineno-10-182">182</a></span>
+<span class="normal"><a href="#__codelineno-10-183">183</a></span>
+<span class="normal"><a href="#__codelineno-10-184">184</a></span>
+<span class="normal"><a href="#__codelineno-10-185">185</a></span>
+<span class="normal"><a href="#__codelineno-10-186">186</a></span>
+<span class="normal"><a href="#__codelineno-10-187">187</a></span>
+<span class="normal"><a href="#__codelineno-10-188">188</a></span>
+<span class="normal"><a href="#__codelineno-10-189">189</a></span>
+<span class="normal"><a href="#__codelineno-10-190">190</a></span>
+<span class="normal"><a href="#__codelineno-10-191">191</a></span>
+<span class="normal"><a href="#__codelineno-10-192">192</a></span>
+<span class="normal"><a href="#__codelineno-10-193">193</a></span>
+<span class="normal"><a href="#__codelineno-10-194">194</a></span>
+<span class="normal"><a href="#__codelineno-10-195">195</a></span>
+<span class="normal"><a href="#__codelineno-10-196">196</a></span>
+<span class="normal"><a href="#__codelineno-10-197">197</a></span>
+<span class="normal"><a href="#__codelineno-10-198">198</a></span>
+<span class="normal"><a href="#__codelineno-10-199">199</a></span>
+<span class="normal"><a href="#__codelineno-10-200">200</a></span>
+<span class="normal"><a href="#__codelineno-10-201">201</a></span>
+<span class="normal"><a href="#__codelineno-10-202">202</a></span>
+<span class="normal"><a href="#__codelineno-10-203">203</a></span>
+<span class="normal"><a href="#__codelineno-10-204">204</a></span>
+<span class="normal"><a href="#__codelineno-10-205">205</a></span>
+<span class="normal"><a href="#__codelineno-10-206">206</a></span>
+<span class="normal"><a href="#__codelineno-10-207">207</a></span>
+<span class="normal"><a href="#__codelineno-10-208">208</a></span>
+<span class="normal"><a href="#__codelineno-10-209">209</a></span>
+<span class="normal"><a href="#__codelineno-10-210">210</a></span>
+<span class="normal"><a href="#__codelineno-10-211">211</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="cp">&lt;?php</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2"></a><span class="sd">/**</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3"></a><span class="sd"> * gate.php - single-file password + TOTP (Google Authenticator / Aegis / etc.) gate.</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4"></a><span class="sd"> *</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5"></a><span class="sd"> * Usage: put this file OUTSIDE your web root (e.g. /var/www/2fa/gate.php), then add</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6"></a><span class="sd"> * this as the very first line of any protected page (page must be .php):</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7"></a><span class="sd"> *</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8"></a><span class="sd"> *     &lt;?php require '/var/www/2fa/gate.php'; ?&gt;</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9"></a><span class="sd"> *</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10"></a><span class="sd"> * First visit runs setup (choose a password, scan QR, confirm a code).</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11"></a><span class="sd"> * Logout link: add ?twofa_logout=1 to any protected URL.</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12"></a><span class="sd"> * Reset everything: delete 2fa-data.json.</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13"></a><span class="sd"> */</span>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14"></a><span class="k">declare</span><span class="p">(</span><span class="nx">strict_types</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15"></a>
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16"></a><span class="k">const</span> <span class="no">TWOFA_ISSUER</span>       <span class="o">=</span> <span class="s1">'Localhost'</span><span class="p">;</span>
+</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17"></a><span class="k">const</span> <span class="no">TWOFA_ACCOUNT</span>      <span class="o">=</span> <span class="s1">'admin'</span><span class="p">;</span>
+</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18"></a><span class="k">const</span> <span class="no">TWOFA_DATA</span>         <span class="o">=</span> <span class="no">__DIR__</span> <span class="o">.</span> <span class="s1">'/2fa-data.json'</span><span class="p">;</span>
+</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19"></a><span class="k">const</span> <span class="no">TWOFA_MAX_FAILS</span>    <span class="o">=</span> <span class="mi">5</span><span class="p">;</span>
+</span><span id="__span-10-20"><a id="__codelineno-10-20" name="__codelineno-10-20"></a><span class="k">const</span> <span class="no">TWOFA_LOCK_SECONDS</span> <span class="o">=</span> <span class="mi">300</span><span class="p">;</span>
+</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21"></a>
+</span><span id="__span-10-22"><a id="__codelineno-10-22" name="__codelineno-10-22"></a><span class="k">if</span> <span class="p">(</span><span class="nb">session_status</span><span class="p">()</span> <span class="o">!==</span> <span class="nx">PHP_SESSION_ACTIVE</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-23"><a id="__codelineno-10-23" name="__codelineno-10-23"></a>    <span class="nb">session_name</span><span class="p">(</span><span class="s1">'twofa_gate'</span><span class="p">);</span> <span class="c1">// avoids clashing with Joomla etc. on localhost</span>
+</span><span id="__span-10-24"><a id="__codelineno-10-24" name="__codelineno-10-24"></a>    <span class="nb">session_set_cookie_params</span><span class="p">([</span><span class="s1">'path'</span> <span class="o">=&gt;</span> <span class="s1">'/'</span><span class="p">,</span> <span class="s1">'httponly'</span> <span class="o">=&gt;</span> <span class="k">true</span><span class="p">,</span> <span class="s1">'samesite'</span> <span class="o">=&gt;</span> <span class="s1">'Strict'</span><span class="p">]);</span>
+</span><span id="__span-10-25"><a id="__codelineno-10-25" name="__codelineno-10-25"></a>    <span class="nb">session_start</span><span class="p">();</span>
+</span><span id="__span-10-26"><a id="__codelineno-10-26" name="__codelineno-10-26"></a><span class="p">}</span>
+</span><span id="__span-10-27"><a id="__codelineno-10-27" name="__codelineno-10-27"></a>
+</span><span id="__span-10-28"><a id="__codelineno-10-28" name="__codelineno-10-28"></a><span class="cm">/* ---------- helpers ---------- */</span>
+</span><span id="__span-10-29"><a id="__codelineno-10-29" name="__codelineno-10-29"></a>
+</span><span id="__span-10-30"><a id="__codelineno-10-30" name="__codelineno-10-30"></a><span class="k">function</span> <span class="nf">h</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$s</span><span class="p">)</span><span class="o">:</span> <span class="nx">string</span> <span class="p">{</span> <span class="k">return</span> <span class="nb">htmlspecialchars</span><span class="p">(</span><span class="nv">$s</span><span class="p">,</span> <span class="nx">ENT_QUOTES</span><span class="p">,</span> <span class="s1">'UTF-8'</span><span class="p">);</span> <span class="p">}</span>
+</span><span id="__span-10-31"><a id="__codelineno-10-31" name="__codelineno-10-31"></a>
+</span><span id="__span-10-32"><a id="__codelineno-10-32" name="__codelineno-10-32"></a><span class="k">function</span> <span class="nf">b32encode</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$bin</span><span class="p">)</span><span class="o">:</span> <span class="nx">string</span> <span class="p">{</span>
+</span><span id="__span-10-33"><a id="__codelineno-10-33" name="__codelineno-10-33"></a>    <span class="nv">$alpha</span> <span class="o">=</span> <span class="s1">'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'</span><span class="p">;</span>
+</span><span id="__span-10-34"><a id="__codelineno-10-34" name="__codelineno-10-34"></a>    <span class="nv">$bits</span> <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+</span><span id="__span-10-35"><a id="__codelineno-10-35" name="__codelineno-10-35"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nb">str_split</span><span class="p">(</span><span class="nv">$bin</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$c</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$bits</span> <span class="o">.=</span> <span class="nb">str_pad</span><span class="p">(</span><span class="nb">decbin</span><span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="nv">$c</span><span class="p">)),</span> <span class="mi">8</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span> <span class="nx">STR_PAD_LEFT</span><span class="p">);</span> <span class="p">}</span>
+</span><span id="__span-10-36"><a id="__codelineno-10-36" name="__codelineno-10-36"></a>    <span class="nv">$out</span> <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+</span><span id="__span-10-37"><a id="__codelineno-10-37" name="__codelineno-10-37"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nb">str_split</span><span class="p">(</span><span class="nv">$bits</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$chunk</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-38"><a id="__codelineno-10-38" name="__codelineno-10-38"></a>        <span class="nv">$out</span> <span class="o">.=</span> <span class="nv">$alpha</span><span class="p">[</span><span class="nb">bindec</span><span class="p">(</span><span class="nb">str_pad</span><span class="p">(</span><span class="nv">$chunk</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">))];</span>
+</span><span id="__span-10-39"><a id="__codelineno-10-39" name="__codelineno-10-39"></a>    <span class="p">}</span>
+</span><span id="__span-10-40"><a id="__codelineno-10-40" name="__codelineno-10-40"></a>    <span class="k">return</span> <span class="nv">$out</span><span class="p">;</span>
+</span><span id="__span-10-41"><a id="__codelineno-10-41" name="__codelineno-10-41"></a><span class="p">}</span>
+</span><span id="__span-10-42"><a id="__codelineno-10-42" name="__codelineno-10-42"></a>
+</span><span id="__span-10-43"><a id="__codelineno-10-43" name="__codelineno-10-43"></a><span class="k">function</span> <span class="nf">b32decode</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$s</span><span class="p">)</span><span class="o">:</span> <span class="nx">string</span> <span class="p">{</span>
+</span><span id="__span-10-44"><a id="__codelineno-10-44" name="__codelineno-10-44"></a>    <span class="nv">$alpha</span> <span class="o">=</span> <span class="s1">'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'</span><span class="p">;</span>
+</span><span id="__span-10-45"><a id="__codelineno-10-45" name="__codelineno-10-45"></a>    <span class="nv">$s</span> <span class="o">=</span> <span class="nb">preg_replace</span><span class="p">(</span><span class="s1">'/[^A-Z2-7]/'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="nb">strtoupper</span><span class="p">(</span><span class="nv">$s</span><span class="p">));</span>
+</span><span id="__span-10-46"><a id="__codelineno-10-46" name="__codelineno-10-46"></a>    <span class="nv">$bits</span> <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+</span><span id="__span-10-47"><a id="__codelineno-10-47" name="__codelineno-10-47"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nb">str_split</span><span class="p">(</span><span class="nv">$s</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$c</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$bits</span> <span class="o">.=</span> <span class="nb">str_pad</span><span class="p">(</span><span class="nb">decbin</span><span class="p">(</span><span class="nb">strpos</span><span class="p">(</span><span class="nv">$alpha</span><span class="p">,</span> <span class="nv">$c</span><span class="p">)),</span> <span class="mi">5</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span> <span class="nx">STR_PAD_LEFT</span><span class="p">);</span> <span class="p">}</span>
+</span><span id="__span-10-48"><a id="__codelineno-10-48" name="__codelineno-10-48"></a>    <span class="nv">$out</span> <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+</span><span id="__span-10-49"><a id="__codelineno-10-49" name="__codelineno-10-49"></a>    <span class="k">foreach</span> <span class="p">(</span><span class="nb">str_split</span><span class="p">(</span><span class="nv">$bits</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span> <span class="k">as</span> <span class="nv">$byte</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-50"><a id="__codelineno-10-50" name="__codelineno-10-50"></a>        <span class="k">if</span> <span class="p">(</span><span class="nb">strlen</span><span class="p">(</span><span class="nv">$byte</span><span class="p">)</span> <span class="o">===</span> <span class="mi">8</span><span class="p">)</span> <span class="p">{</span> <span class="nv">$out</span> <span class="o">.=</span> <span class="nb">chr</span><span class="p">(</span><span class="nb">bindec</span><span class="p">(</span><span class="nv">$byte</span><span class="p">));</span> <span class="p">}</span>
+</span><span id="__span-10-51"><a id="__codelineno-10-51" name="__codelineno-10-51"></a>    <span class="p">}</span>
+</span><span id="__span-10-52"><a id="__codelineno-10-52" name="__codelineno-10-52"></a>    <span class="k">return</span> <span class="nv">$out</span><span class="p">;</span>
+</span><span id="__span-10-53"><a id="__codelineno-10-53" name="__codelineno-10-53"></a><span class="p">}</span>
+</span><span id="__span-10-54"><a id="__codelineno-10-54" name="__codelineno-10-54"></a>
+</span><span id="__span-10-55"><a id="__codelineno-10-55" name="__codelineno-10-55"></a><span class="k">function</span> <span class="nf">totp_code</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$secret</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$step</span><span class="p">)</span><span class="o">:</span> <span class="nx">string</span> <span class="p">{</span>
+</span><span id="__span-10-56"><a id="__codelineno-10-56" name="__codelineno-10-56"></a>    <span class="nv">$hash</span> <span class="o">=</span> <span class="nb">hash_hmac</span><span class="p">(</span><span class="s1">'sha1'</span><span class="p">,</span> <span class="nb">pack</span><span class="p">(</span><span class="s1">'J'</span><span class="p">,</span> <span class="nv">$step</span><span class="p">),</span> <span class="nx">b32decode</span><span class="p">(</span><span class="nv">$secret</span><span class="p">),</span> <span class="k">true</span><span class="p">);</span>
+</span><span id="__span-10-57"><a id="__codelineno-10-57" name="__codelineno-10-57"></a>    <span class="nv">$o</span> <span class="o">=</span> <span class="nb">ord</span><span class="p">(</span><span class="nv">$hash</span><span class="p">[</span><span class="mi">19</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0x0f</span><span class="p">;</span>
+</span><span id="__span-10-58"><a id="__codelineno-10-58" name="__codelineno-10-58"></a>    <span class="nv">$n</span> <span class="o">=</span> <span class="p">((</span><span class="nb">ord</span><span class="p">(</span><span class="nv">$hash</span><span class="p">[</span><span class="nv">$o</span><span class="p">])</span> <span class="o">&amp;</span> <span class="mh">0x7f</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="nv">$hash</span><span class="p">[</span><span class="nv">$o</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span>
+</span><span id="__span-10-59"><a id="__codelineno-10-59" name="__codelineno-10-59"></a>       <span class="o">|</span> <span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="nv">$hash</span><span class="p">[</span><span class="nv">$o</span> <span class="o">+</span> <span class="mi">2</span><span class="p">])</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="nb">ord</span><span class="p">(</span><span class="nv">$hash</span><span class="p">[</span><span class="nv">$o</span> <span class="o">+</span> <span class="mi">3</span><span class="p">]);</span>
+</span><span id="__span-10-60"><a id="__codelineno-10-60" name="__codelineno-10-60"></a>    <span class="k">return</span> <span class="nb">str_pad</span><span class="p">((</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$n</span> <span class="o">%</span> <span class="mi">1000000</span><span class="p">),</span> <span class="mi">6</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">,</span> <span class="nx">STR_PAD_LEFT</span><span class="p">);</span>
+</span><span id="__span-10-61"><a id="__codelineno-10-61" name="__codelineno-10-61"></a><span class="p">}</span>
+</span><span id="__span-10-62"><a id="__codelineno-10-62" name="__codelineno-10-62"></a>
+</span><span id="__span-10-63"><a id="__codelineno-10-63" name="__codelineno-10-63"></a><span class="sd">/** Returns the matched time step, or false. Allows +/-1 step of clock drift; blocks replays. */</span>
+</span><span id="__span-10-64"><a id="__codelineno-10-64" name="__codelineno-10-64"></a><span class="k">function</span> <span class="nf">totp_verify</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$secret</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$code</span><span class="p">,</span> <span class="nx">int</span> <span class="nv">$lastStep</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-65"><a id="__codelineno-10-65" name="__codelineno-10-65"></a>    <span class="nv">$code</span> <span class="o">=</span> <span class="nb">preg_replace</span><span class="p">(</span><span class="s1">'/\s+/'</span><span class="p">,</span> <span class="s1">''</span><span class="p">,</span> <span class="nv">$code</span><span class="p">);</span>
+</span><span id="__span-10-66"><a id="__codelineno-10-66" name="__codelineno-10-66"></a>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">preg_match</span><span class="p">(</span><span class="s1">'/^\d{6}$/'</span><span class="p">,</span> <span class="nv">$code</span><span class="p">))</span> <span class="p">{</span> <span class="k">return</span> <span class="k">false</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-67"><a id="__codelineno-10-67" name="__codelineno-10-67"></a>    <span class="nv">$now</span> <span class="o">=</span> <span class="nb">intdiv</span><span class="p">(</span><span class="nb">time</span><span class="p">(),</span> <span class="mi">30</span><span class="p">);</span>
+</span><span id="__span-10-68"><a id="__codelineno-10-68" name="__codelineno-10-68"></a>    <span class="k">for</span> <span class="p">(</span><span class="nv">$i</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">;</span> <span class="nv">$i</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">;</span> <span class="nv">$i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-69"><a id="__codelineno-10-69" name="__codelineno-10-69"></a>        <span class="nv">$step</span> <span class="o">=</span> <span class="nv">$now</span> <span class="o">+</span> <span class="nv">$i</span><span class="p">;</span>
+</span><span id="__span-10-70"><a id="__codelineno-10-70" name="__codelineno-10-70"></a>        <span class="k">if</span> <span class="p">(</span><span class="nv">$step</span> <span class="o">&lt;=</span> <span class="nv">$lastStep</span><span class="p">)</span> <span class="p">{</span> <span class="k">continue</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-71"><a id="__codelineno-10-71" name="__codelineno-10-71"></a>        <span class="k">if</span> <span class="p">(</span><span class="nb">hash_equals</span><span class="p">(</span><span class="nx">totp_code</span><span class="p">(</span><span class="nv">$secret</span><span class="p">,</span> <span class="nv">$step</span><span class="p">),</span> <span class="nv">$code</span><span class="p">))</span> <span class="p">{</span> <span class="k">return</span> <span class="nv">$step</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-72"><a id="__codelineno-10-72" name="__codelineno-10-72"></a>    <span class="p">}</span>
+</span><span id="__span-10-73"><a id="__codelineno-10-73" name="__codelineno-10-73"></a>    <span class="k">return</span> <span class="k">false</span><span class="p">;</span>
+</span><span id="__span-10-74"><a id="__codelineno-10-74" name="__codelineno-10-74"></a><span class="p">}</span>
+</span><span id="__span-10-75"><a id="__codelineno-10-75" name="__codelineno-10-75"></a>
+</span><span id="__span-10-76"><a id="__codelineno-10-76" name="__codelineno-10-76"></a><span class="k">function</span> <span class="nf">twofa_load</span><span class="p">()</span><span class="o">:</span> <span class="o">?</span><span class="k">array</span> <span class="p">{</span>
+</span><span id="__span-10-77"><a id="__codelineno-10-77" name="__codelineno-10-77"></a>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">is_file</span><span class="p">(</span><span class="nx">TWOFA_DATA</span><span class="p">))</span> <span class="p">{</span> <span class="k">return</span> <span class="k">null</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-78"><a id="__codelineno-10-78" name="__codelineno-10-78"></a>    <span class="nv">$d</span> <span class="o">=</span> <span class="nb">json_decode</span><span class="p">((</span><span class="nx">string</span><span class="p">)</span><span class="nb">file_get_contents</span><span class="p">(</span><span class="nx">TWOFA_DATA</span><span class="p">),</span> <span class="k">true</span><span class="p">);</span>
+</span><span id="__span-10-79"><a id="__codelineno-10-79" name="__codelineno-10-79"></a>    <span class="k">return</span> <span class="nb">is_array</span><span class="p">(</span><span class="nv">$d</span><span class="p">)</span> <span class="o">?</span> <span class="nv">$d</span> <span class="o">:</span> <span class="k">null</span><span class="p">;</span>
+</span><span id="__span-10-80"><a id="__codelineno-10-80" name="__codelineno-10-80"></a><span class="p">}</span>
+</span><span id="__span-10-81"><a id="__codelineno-10-81" name="__codelineno-10-81"></a>
+</span><span id="__span-10-82"><a id="__codelineno-10-82" name="__codelineno-10-82"></a><span class="k">function</span> <span class="nf">twofa_save</span><span class="p">(</span><span class="k">array</span> <span class="nv">$d</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
+</span><span id="__span-10-83"><a id="__codelineno-10-83" name="__codelineno-10-83"></a>    <span class="nb">file_put_contents</span><span class="p">(</span><span class="nx">TWOFA_DATA</span><span class="p">,</span> <span class="nb">json_encode</span><span class="p">(</span><span class="nv">$d</span><span class="p">),</span> <span class="nx">LOCK_EX</span><span class="p">);</span>
+</span><span id="__span-10-84"><a id="__codelineno-10-84" name="__codelineno-10-84"></a>    <span class="o">@</span><span class="nb">chmod</span><span class="p">(</span><span class="nx">TWOFA_DATA</span><span class="p">,</span> <span class="mo">0600</span><span class="p">);</span>
+</span><span id="__span-10-85"><a id="__codelineno-10-85" name="__codelineno-10-85"></a><span class="p">}</span>
+</span><span id="__span-10-86"><a id="__codelineno-10-86" name="__codelineno-10-86"></a>
+</span><span id="__span-10-87"><a id="__codelineno-10-87" name="__codelineno-10-87"></a><span class="k">function</span> <span class="nf">twofa_self</span><span class="p">()</span><span class="o">:</span> <span class="nx">string</span> <span class="p">{</span> <span class="k">return</span> <span class="nb">strtok</span><span class="p">(</span><span class="nv">$_SERVER</span><span class="p">[</span><span class="s1">'REQUEST_URI'</span><span class="p">],</span> <span class="s1">'?'</span><span class="p">)</span> <span class="o">?:</span> <span class="s1">'/'</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-88"><a id="__codelineno-10-88" name="__codelineno-10-88"></a>
+</span><span id="__span-10-89"><a id="__codelineno-10-89" name="__codelineno-10-89"></a><span class="k">function</span> <span class="nf">twofa_redirect</span><span class="p">()</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span> <span class="nb">header</span><span class="p">(</span><span class="s1">'Location: '</span> <span class="o">.</span> <span class="nx">twofa_self</span><span class="p">());</span> <span class="k">exit</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-90"><a id="__codelineno-10-90" name="__codelineno-10-90"></a>
+</span><span id="__span-10-91"><a id="__codelineno-10-91" name="__codelineno-10-91"></a><span class="k">function</span> <span class="nf">twofa_page</span><span class="p">(</span><span class="nx">string</span> <span class="nv">$title</span><span class="p">,</span> <span class="nx">string</span> <span class="nv">$body</span><span class="p">)</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
+</span><span id="__span-10-92"><a id="__codelineno-10-92" name="__codelineno-10-92"></a>    <span class="k">echo</span> <span class="s1">'&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;</span>
+</span><span id="__span-10-93"><a id="__codelineno-10-93" name="__codelineno-10-93"></a><span class="s1">&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;</span>
+</span><span id="__span-10-94"><a id="__codelineno-10-94" name="__codelineno-10-94"></a><span class="s1">&lt;title&gt;'</span> <span class="o">.</span> <span class="nx">h</span><span class="p">(</span><span class="nv">$title</span><span class="p">)</span> <span class="o">.</span> <span class="s1">'&lt;/title&gt;</span>
+</span><span id="__span-10-95"><a id="__codelineno-10-95" name="__codelineno-10-95"></a><span class="s1">&lt;style&gt;</span>
+</span><span id="__span-10-96"><a id="__codelineno-10-96" name="__codelineno-10-96"></a><span class="s1">:root{--bg:#f4f5f7;--card:#fff;--text:#1d2330;--muted:#667085;--accent:#2f6fed;--err:#c0392b;--border:#d9dde5}</span>
+</span><span id="__span-10-97"><a id="__codelineno-10-97" name="__codelineno-10-97"></a><span class="s1">@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1e222b;--text:#e8ebf0;--muted:#98a2b3;--accent:#6b9bff;--err:#ff7b6b;--border:#343a46}}</span>
+</span><span id="__span-10-98"><a id="__codelineno-10-98" name="__codelineno-10-98"></a><span class="s1">*{box-sizing:border-box}</span>
+</span><span id="__span-10-99"><a id="__codelineno-10-99" name="__codelineno-10-99"></a><span class="s1">body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}</span>
+</span><span id="__span-10-100"><a id="__codelineno-10-100" name="__codelineno-10-100"></a><span class="s1">main{width:min(92vw,380px);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px}</span>
+</span><span id="__span-10-101"><a id="__codelineno-10-101" name="__codelineno-10-101"></a><span class="s1">h1{font-size:1.25rem;margin:0 0 16px}</span>
+</span><span id="__span-10-102"><a id="__codelineno-10-102" name="__codelineno-10-102"></a><span class="s1">label{display:block;font-size:.85rem;color:var(--muted);margin:14px 0 4px}</span>
+</span><span id="__span-10-103"><a id="__codelineno-10-103" name="__codelineno-10-103"></a><span class="s1">input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:transparent;color:inherit;font:inherit}</span>
+</span><span id="__span-10-104"><a id="__codelineno-10-104" name="__codelineno-10-104"></a><span class="s1">input[name=code]{letter-spacing:.3em;text-align:center;font-size:1.2rem}</span>
+</span><span id="__span-10-105"><a id="__codelineno-10-105" name="__codelineno-10-105"></a><span class="s1">button{margin-top:20px;width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}</span>
+</span><span id="__span-10-106"><a id="__codelineno-10-106" name="__codelineno-10-106"></a><span class="s1">.err{color:var(--err);margin:0 0 8px}</span>
+</span><span id="__span-10-107"><a id="__codelineno-10-107" name="__codelineno-10-107"></a><span class="s1">.muted{color:var(--muted);font-size:.85rem}</span>
+</span><span id="__span-10-108"><a id="__codelineno-10-108" name="__codelineno-10-108"></a><span class="s1">#qr{display:grid;place-items:center;margin:12px 0;background:#fff;padding:12px;border-radius:8px}</span>
+</span><span id="__span-10-109"><a id="__codelineno-10-109" name="__codelineno-10-109"></a><span class="s1">code{word-break:break-all;font-size:.85rem}</span>
+</span><span id="__span-10-110"><a id="__codelineno-10-110" name="__codelineno-10-110"></a><span class="s1">&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;'</span> <span class="o">.</span> <span class="nv">$body</span> <span class="o">.</span> <span class="s1">'&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;'</span><span class="p">;</span>
+</span><span id="__span-10-111"><a id="__codelineno-10-111" name="__codelineno-10-111"></a><span class="p">}</span>
+</span><span id="__span-10-112"><a id="__codelineno-10-112" name="__codelineno-10-112"></a>
+</span><span id="__span-10-113"><a id="__codelineno-10-113" name="__codelineno-10-113"></a><span class="cm">/* ---------- main ---------- */</span>
+</span><span id="__span-10-114"><a id="__codelineno-10-114" name="__codelineno-10-114"></a>
+</span><span id="__span-10-115"><a id="__codelineno-10-115" name="__codelineno-10-115"></a><span class="p">(</span><span class="k">function</span> <span class="p">()</span><span class="o">:</span> <span class="nx">void</span> <span class="p">{</span>
+</span><span id="__span-10-116"><a id="__codelineno-10-116" name="__codelineno-10-116"></a>    <span class="k">if</span> <span class="p">(</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$_GET</span><span class="p">[</span><span class="s1">'twofa_logout'</span><span class="p">]))</span> <span class="p">{</span>
+</span><span id="__span-10-117"><a id="__codelineno-10-117" name="__codelineno-10-117"></a>        <span class="nv">$_SESSION</span> <span class="o">=</span> <span class="p">[];</span>
+</span><span id="__span-10-118"><a id="__codelineno-10-118" name="__codelineno-10-118"></a>        <span class="nb">session_destroy</span><span class="p">();</span>
+</span><span id="__span-10-119"><a id="__codelineno-10-119" name="__codelineno-10-119"></a>        <span class="nx">twofa_redirect</span><span class="p">();</span>
+</span><span id="__span-10-120"><a id="__codelineno-10-120" name="__codelineno-10-120"></a>    <span class="p">}</span>
+</span><span id="__span-10-121"><a id="__codelineno-10-121" name="__codelineno-10-121"></a>
+</span><span id="__span-10-122"><a id="__codelineno-10-122" name="__codelineno-10-122"></a>    <span class="nv">$data</span> <span class="o">=</span> <span class="nx">twofa_load</span><span class="p">();</span>
+</span><span id="__span-10-123"><a id="__codelineno-10-123" name="__codelineno-10-123"></a>    <span class="nv">$err</span>  <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+</span><span id="__span-10-124"><a id="__codelineno-10-124" name="__codelineno-10-124"></a>
+</span><span id="__span-10-125"><a id="__codelineno-10-125" name="__codelineno-10-125"></a>    <span class="cm">/* First run: setup */</span>
+</span><span id="__span-10-126"><a id="__codelineno-10-126" name="__codelineno-10-126"></a>    <span class="k">if</span> <span class="p">(</span><span class="nv">$data</span> <span class="o">===</span> <span class="k">null</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-127"><a id="__codelineno-10-127" name="__codelineno-10-127"></a>        <span class="k">if</span> <span class="p">(</span><span class="k">empty</span><span class="p">(</span><span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_pending'</span><span class="p">]))</span> <span class="p">{</span>
+</span><span id="__span-10-128"><a id="__codelineno-10-128" name="__codelineno-10-128"></a>            <span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_pending'</span><span class="p">]</span> <span class="o">=</span> <span class="nx">b32encode</span><span class="p">(</span><span class="nb">random_bytes</span><span class="p">(</span><span class="mi">20</span><span class="p">));</span>
+</span><span id="__span-10-129"><a id="__codelineno-10-129" name="__codelineno-10-129"></a>        <span class="p">}</span>
+</span><span id="__span-10-130"><a id="__codelineno-10-130" name="__codelineno-10-130"></a>        <span class="nv">$secret</span> <span class="o">=</span> <span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_pending'</span><span class="p">];</span>
+</span><span id="__span-10-131"><a id="__codelineno-10-131" name="__codelineno-10-131"></a>
+</span><span id="__span-10-132"><a id="__codelineno-10-132" name="__codelineno-10-132"></a>        <span class="k">if</span> <span class="p">((</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'twofa_action'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">)</span> <span class="o">===</span> <span class="s1">'setup'</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-133"><a id="__codelineno-10-133" name="__codelineno-10-133"></a>            <span class="nv">$pw</span>   <span class="o">=</span> <span class="p">(</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'password'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">);</span>
+</span><span id="__span-10-134"><a id="__codelineno-10-134" name="__codelineno-10-134"></a>            <span class="nv">$pw2</span>  <span class="o">=</span> <span class="p">(</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'password2'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">);</span>
+</span><span id="__span-10-135"><a id="__codelineno-10-135" name="__codelineno-10-135"></a>            <span class="nv">$step</span> <span class="o">=</span> <span class="nx">totp_verify</span><span class="p">(</span><span class="nv">$secret</span><span class="p">,</span> <span class="p">(</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'code'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">),</span> <span class="mi">0</span><span class="p">);</span>
+</span><span id="__span-10-136"><a id="__codelineno-10-136" name="__codelineno-10-136"></a>            <span class="k">if</span> <span class="p">(</span><span class="nb">strlen</span><span class="p">(</span><span class="nv">$pw</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">8</span><span class="p">)</span>       <span class="p">{</span> <span class="nv">$err</span> <span class="o">=</span> <span class="s1">'Password must be at least 8 characters.'</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-137"><a id="__codelineno-10-137" name="__codelineno-10-137"></a>            <span class="k">elseif</span> <span class="p">(</span><span class="nv">$pw</span> <span class="o">!==</span> <span class="nv">$pw2</span><span class="p">)</span>      <span class="p">{</span> <span class="nv">$err</span> <span class="o">=</span> <span class="s1">'Passwords do not match.'</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-138"><a id="__codelineno-10-138" name="__codelineno-10-138"></a>            <span class="k">elseif</span> <span class="p">(</span><span class="nv">$step</span> <span class="o">===</span> <span class="k">false</span><span class="p">)</span>   <span class="p">{</span> <span class="nv">$err</span> <span class="o">=</span> <span class="s1">'That code is not valid. Check your authenticator and try again.'</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-139"><a id="__codelineno-10-139" name="__codelineno-10-139"></a>            <span class="k">else</span> <span class="p">{</span>
+</span><span id="__span-10-140"><a id="__codelineno-10-140" name="__codelineno-10-140"></a>                <span class="nx">twofa_save</span><span class="p">([</span>
+</span><span id="__span-10-141"><a id="__codelineno-10-141" name="__codelineno-10-141"></a>                    <span class="s1">'hash'</span> <span class="o">=&gt;</span> <span class="nb">password_hash</span><span class="p">(</span><span class="nv">$pw</span><span class="p">,</span> <span class="nx">PASSWORD_DEFAULT</span><span class="p">),</span>
+</span><span id="__span-10-142"><a id="__codelineno-10-142" name="__codelineno-10-142"></a>                    <span class="s1">'secret'</span> <span class="o">=&gt;</span> <span class="nv">$secret</span><span class="p">,</span>
+</span><span id="__span-10-143"><a id="__codelineno-10-143" name="__codelineno-10-143"></a>                    <span class="s1">'last_step'</span> <span class="o">=&gt;</span> <span class="nv">$step</span><span class="p">,</span>
+</span><span id="__span-10-144"><a id="__codelineno-10-144" name="__codelineno-10-144"></a>                    <span class="s1">'fails'</span> <span class="o">=&gt;</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-10-145"><a id="__codelineno-10-145" name="__codelineno-10-145"></a>                    <span class="s1">'locked_until'</span> <span class="o">=&gt;</span> <span class="mi">0</span><span class="p">,</span>
+</span><span id="__span-10-146"><a id="__codelineno-10-146" name="__codelineno-10-146"></a>                <span class="p">]);</span>
+</span><span id="__span-10-147"><a id="__codelineno-10-147" name="__codelineno-10-147"></a>                <span class="nb">unset</span><span class="p">(</span><span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_pending'</span><span class="p">]);</span>
+</span><span id="__span-10-148"><a id="__codelineno-10-148" name="__codelineno-10-148"></a>                <span class="nb">session_regenerate_id</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
+</span><span id="__span-10-149"><a id="__codelineno-10-149" name="__codelineno-10-149"></a>                <span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_ok'</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+</span><span id="__span-10-150"><a id="__codelineno-10-150" name="__codelineno-10-150"></a>                <span class="nx">twofa_redirect</span><span class="p">();</span>
+</span><span id="__span-10-151"><a id="__codelineno-10-151" name="__codelineno-10-151"></a>            <span class="p">}</span>
+</span><span id="__span-10-152"><a id="__codelineno-10-152" name="__codelineno-10-152"></a>        <span class="p">}</span>
+</span><span id="__span-10-153"><a id="__codelineno-10-153" name="__codelineno-10-153"></a>
+</span><span id="__span-10-154"><a id="__codelineno-10-154" name="__codelineno-10-154"></a>        <span class="nv">$uri</span> <span class="o">=</span> <span class="s1">'otpauth://totp/'</span> <span class="o">.</span> <span class="nb">rawurlencode</span><span class="p">(</span><span class="nx">TWOFA_ISSUER</span> <span class="o">.</span> <span class="s1">':'</span> <span class="o">.</span> <span class="nx">TWOFA_ACCOUNT</span><span class="p">)</span>
+</span><span id="__span-10-155"><a id="__codelineno-10-155" name="__codelineno-10-155"></a>             <span class="o">.</span> <span class="s1">'?secret='</span> <span class="o">.</span> <span class="nv">$secret</span> <span class="o">.</span> <span class="s1">'&amp;issuer='</span> <span class="o">.</span> <span class="nb">rawurlencode</span><span class="p">(</span><span class="nx">TWOFA_ISSUER</span><span class="p">)</span>
+</span><span id="__span-10-156"><a id="__codelineno-10-156" name="__codelineno-10-156"></a>             <span class="o">.</span> <span class="s1">'&amp;algorithm=SHA1&amp;digits=6&amp;period=30'</span><span class="p">;</span>
+</span><span id="__span-10-157"><a id="__codelineno-10-157" name="__codelineno-10-157"></a>
+</span><span id="__span-10-158"><a id="__codelineno-10-158" name="__codelineno-10-158"></a>        <span class="nx">twofa_page</span><span class="p">(</span><span class="s1">'2FA setup'</span><span class="p">,</span> <span class="s1">'&lt;h1&gt;Set up 2FA&lt;/h1&gt;'</span>
+</span><span id="__span-10-159"><a id="__codelineno-10-159" name="__codelineno-10-159"></a>            <span class="o">.</span> <span class="p">(</span><span class="nv">$err</span> <span class="o">?</span> <span class="s1">'&lt;p class="err"&gt;'</span> <span class="o">.</span> <span class="nx">h</span><span class="p">(</span><span class="nv">$err</span><span class="p">)</span> <span class="o">.</span> <span class="s1">'&lt;/p&gt;'</span> <span class="o">:</span> <span class="s1">''</span><span class="p">)</span>
+</span><span id="__span-10-160"><a id="__codelineno-10-160" name="__codelineno-10-160"></a>            <span class="o">.</span> <span class="s1">'&lt;p class="muted"&gt;Scan with your authenticator app, or enter the key manually.&lt;/p&gt;</span>
+</span><span id="__span-10-161"><a id="__codelineno-10-161" name="__codelineno-10-161"></a><span class="s1">&lt;div id="qr"&gt;&lt;/div&gt;</span>
+</span><span id="__span-10-162"><a id="__codelineno-10-162" name="__codelineno-10-162"></a><span class="s1">&lt;p class="muted"&gt;Key: &lt;code&gt;'</span> <span class="o">.</span> <span class="nx">h</span><span class="p">(</span><span class="nv">$secret</span><span class="p">)</span> <span class="o">.</span> <span class="s1">'&lt;/code&gt;&lt;/p&gt;</span>
+</span><span id="__span-10-163"><a id="__codelineno-10-163" name="__codelineno-10-163"></a><span class="s1">&lt;form method="post" autocomplete="off"&gt;</span>
+</span><span id="__span-10-164"><a id="__codelineno-10-164" name="__codelineno-10-164"></a><span class="s1">&lt;input type="hidden" name="twofa_action" value="setup"&gt;</span>
+</span><span id="__span-10-165"><a id="__codelineno-10-165" name="__codelineno-10-165"></a><span class="s1">&lt;label&gt;Choose a password&lt;/label&gt;&lt;input type="password" name="password" required minlength="8"&gt;</span>
+</span><span id="__span-10-166"><a id="__codelineno-10-166" name="__codelineno-10-166"></a><span class="s1">&lt;label&gt;Repeat password&lt;/label&gt;&lt;input type="password" name="password2" required&gt;</span>
+</span><span id="__span-10-167"><a id="__codelineno-10-167" name="__codelineno-10-167"></a><span class="s1">&lt;label&gt;6-digit code from the app&lt;/label&gt;&lt;input name="code" inputmode="numeric" maxlength="7" required&gt;</span>
+</span><span id="__span-10-168"><a id="__codelineno-10-168" name="__codelineno-10-168"></a><span class="s1">&lt;button&gt;Enable 2FA&lt;/button&gt;&lt;/form&gt;</span>
+</span><span id="__span-10-169"><a id="__codelineno-10-169" name="__codelineno-10-169"></a><span class="s1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"&gt;&lt;/script&gt;</span>
+</span><span id="__span-10-170"><a id="__codelineno-10-170" name="__codelineno-10-170"></a><span class="s1">&lt;script&gt;try{new QRCode(document.getElementById("qr"),{text:'</span> <span class="o">.</span> <span class="nb">json_encode</span><span class="p">(</span><span class="nv">$uri</span><span class="p">)</span> <span class="o">.</span> <span class="s1">',width:176,height:176});}catch(e){}&lt;/script&gt;'</span><span class="p">);</span>
+</span><span id="__span-10-171"><a id="__codelineno-10-171" name="__codelineno-10-171"></a>        <span class="k">exit</span><span class="p">;</span>
+</span><span id="__span-10-172"><a id="__codelineno-10-172" name="__codelineno-10-172"></a>    <span class="p">}</span>
+</span><span id="__span-10-173"><a id="__codelineno-10-173" name="__codelineno-10-173"></a>
+</span><span id="__span-10-174"><a id="__codelineno-10-174" name="__codelineno-10-174"></a>    <span class="cm">/* Already signed in */</span>
+</span><span id="__span-10-175"><a id="__codelineno-10-175" name="__codelineno-10-175"></a>    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">empty</span><span class="p">(</span><span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_ok'</span><span class="p">]))</span> <span class="p">{</span> <span class="k">return</span><span class="p">;</span> <span class="p">}</span>
+</span><span id="__span-10-176"><a id="__codelineno-10-176" name="__codelineno-10-176"></a>
+</span><span id="__span-10-177"><a id="__codelineno-10-177" name="__codelineno-10-177"></a>    <span class="cm">/* Login */</span>
+</span><span id="__span-10-178"><a id="__codelineno-10-178" name="__codelineno-10-178"></a>    <span class="k">if</span> <span class="p">((</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'twofa_action'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">)</span> <span class="o">===</span> <span class="s1">'login'</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-179"><a id="__codelineno-10-179" name="__codelineno-10-179"></a>        <span class="k">if</span> <span class="p">((</span><span class="nv">$data</span><span class="p">[</span><span class="s1">'locked_until'</span><span class="p">]</span> <span class="o">??</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">time</span><span class="p">())</span> <span class="p">{</span>
+</span><span id="__span-10-180"><a id="__codelineno-10-180" name="__codelineno-10-180"></a>            <span class="nv">$err</span> <span class="o">=</span> <span class="s1">'Too many attempts. Try again in a few minutes.'</span><span class="p">;</span>
+</span><span id="__span-10-181"><a id="__codelineno-10-181" name="__codelineno-10-181"></a>        <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span><span id="__span-10-182"><a id="__codelineno-10-182" name="__codelineno-10-182"></a>            <span class="nv">$pwOk</span> <span class="o">=</span> <span class="nb">password_verify</span><span class="p">((</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'password'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">),</span> <span class="nv">$data</span><span class="p">[</span><span class="s1">'hash'</span><span class="p">]);</span>
+</span><span id="__span-10-183"><a id="__codelineno-10-183" name="__codelineno-10-183"></a>            <span class="nv">$step</span> <span class="o">=</span> <span class="nx">totp_verify</span><span class="p">(</span><span class="nv">$data</span><span class="p">[</span><span class="s1">'secret'</span><span class="p">],</span> <span class="p">(</span><span class="nx">string</span><span class="p">)(</span><span class="nv">$_POST</span><span class="p">[</span><span class="s1">'code'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">),</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span><span class="nv">$data</span><span class="p">[</span><span class="s1">'last_step'</span><span class="p">]);</span>
+</span><span id="__span-10-184"><a id="__codelineno-10-184" name="__codelineno-10-184"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$pwOk</span> <span class="o">&amp;&amp;</span> <span class="nv">$step</span> <span class="o">!==</span> <span class="k">false</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-185"><a id="__codelineno-10-185" name="__codelineno-10-185"></a>                <span class="nv">$data</span><span class="p">[</span><span class="s1">'last_step'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$step</span><span class="p">;</span>
+</span><span id="__span-10-186"><a id="__codelineno-10-186" name="__codelineno-10-186"></a>                <span class="nv">$data</span><span class="p">[</span><span class="s1">'fails'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span><span id="__span-10-187"><a id="__codelineno-10-187" name="__codelineno-10-187"></a>                <span class="nv">$data</span><span class="p">[</span><span class="s1">'locked_until'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span><span id="__span-10-188"><a id="__codelineno-10-188" name="__codelineno-10-188"></a>                <span class="nx">twofa_save</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+</span><span id="__span-10-189"><a id="__codelineno-10-189" name="__codelineno-10-189"></a>                <span class="nb">session_regenerate_id</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
+</span><span id="__span-10-190"><a id="__codelineno-10-190" name="__codelineno-10-190"></a>                <span class="nv">$_SESSION</span><span class="p">[</span><span class="s1">'twofa_ok'</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span><span class="p">;</span>
+</span><span id="__span-10-191"><a id="__codelineno-10-191" name="__codelineno-10-191"></a>                <span class="nx">twofa_redirect</span><span class="p">();</span>
+</span><span id="__span-10-192"><a id="__codelineno-10-192" name="__codelineno-10-192"></a>            <span class="p">}</span>
+</span><span id="__span-10-193"><a id="__codelineno-10-193" name="__codelineno-10-193"></a>            <span class="nv">$data</span><span class="p">[</span><span class="s1">'fails'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span><span class="nv">$data</span><span class="p">[</span><span class="s1">'fails'</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+</span><span id="__span-10-194"><a id="__codelineno-10-194" name="__codelineno-10-194"></a>            <span class="k">if</span> <span class="p">(</span><span class="nv">$data</span><span class="p">[</span><span class="s1">'fails'</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="nx">TWOFA_MAX_FAILS</span><span class="p">)</span> <span class="p">{</span>
+</span><span id="__span-10-195"><a id="__codelineno-10-195" name="__codelineno-10-195"></a>                <span class="nv">$data</span><span class="p">[</span><span class="s1">'fails'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span><span id="__span-10-196"><a id="__codelineno-10-196" name="__codelineno-10-196"></a>                <span class="nv">$data</span><span class="p">[</span><span class="s1">'locked_until'</span><span class="p">]</span> <span class="o">=</span> <span class="nb">time</span><span class="p">()</span> <span class="o">+</span> <span class="nx">TWOFA_LOCK_SECONDS</span><span class="p">;</span>
+</span><span id="__span-10-197"><a id="__codelineno-10-197" name="__codelineno-10-197"></a>            <span class="p">}</span>
+</span><span id="__span-10-198"><a id="__codelineno-10-198" name="__codelineno-10-198"></a>            <span class="nx">twofa_save</span><span class="p">(</span><span class="nv">$data</span><span class="p">);</span>
+</span><span id="__span-10-199"><a id="__codelineno-10-199" name="__codelineno-10-199"></a>            <span class="nv">$err</span> <span class="o">=</span> <span class="s1">'Invalid password or code.'</span><span class="p">;</span>
+</span><span id="__span-10-200"><a id="__codelineno-10-200" name="__codelineno-10-200"></a>        <span class="p">}</span>
+</span><span id="__span-10-201"><a id="__codelineno-10-201" name="__codelineno-10-201"></a>    <span class="p">}</span>
+</span><span id="__span-10-202"><a id="__codelineno-10-202" name="__codelineno-10-202"></a>
+</span><span id="__span-10-203"><a id="__codelineno-10-203" name="__codelineno-10-203"></a>    <span class="nx">twofa_page</span><span class="p">(</span><span class="s1">'Sign in'</span><span class="p">,</span> <span class="s1">'&lt;h1&gt;Sign in&lt;/h1&gt;'</span>
+</span><span id="__span-10-204"><a id="__codelineno-10-204" name="__codelineno-10-204"></a>        <span class="o">.</span> <span class="p">(</span><span class="nv">$err</span> <span class="o">?</span> <span class="s1">'&lt;p class="err"&gt;'</span> <span class="o">.</span> <span class="nx">h</span><span class="p">(</span><span class="nv">$err</span><span class="p">)</span> <span class="o">.</span> <span class="s1">'&lt;/p&gt;'</span> <span class="o">:</span> <span class="s1">''</span><span class="p">)</span>
+</span><span id="__span-10-205"><a id="__codelineno-10-205" name="__codelineno-10-205"></a>        <span class="o">.</span> <span class="s1">'&lt;form method="post" autocomplete="off"&gt;</span>
+</span><span id="__span-10-206"><a id="__codelineno-10-206" name="__codelineno-10-206"></a><span class="s1">&lt;input type="hidden" name="twofa_action" value="login"&gt;</span>
+</span><span id="__span-10-207"><a id="__codelineno-10-207" name="__codelineno-10-207"></a><span class="s1">&lt;label&gt;Password&lt;/label&gt;&lt;input type="password" name="password" required autofocus&gt;</span>
+</span><span id="__span-10-208"><a id="__codelineno-10-208" name="__codelineno-10-208"></a><span class="s1">&lt;label&gt;6-digit code&lt;/label&gt;&lt;input name="code" inputmode="numeric" maxlength="7" required&gt;</span>
+</span><span id="__span-10-209"><a id="__codelineno-10-209" name="__codelineno-10-209"></a><span class="s1">&lt;button&gt;Sign in&lt;/button&gt;&lt;/form&gt;'</span><span class="p">);</span>
+</span><span id="__span-10-210"><a id="__codelineno-10-210" name="__codelineno-10-210"></a>    <span class="k">exit</span><span class="p">;</span>
+</span><span id="__span-10-211"><a id="__codelineno-10-211" name="__codelineno-10-211"></a><span class="p">})();</span>
+</span></code></pre></div></td></tr></table></div>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../php-lock/" class="md-footer__link md-footer__link--prev" aria-label="Previous: PHP Lock File">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                PHP Lock File
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../scryfall-api/" class="md-footer__link md-footer__link--next" aria-label="Next: Scryfall API">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Scryfall API
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["announce.dismiss","content.code.annotate","content.code.copy","content.code.select","content.footnote.tooltips","content.tabs.link","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
+      
+    
+  </body>
+</html>
